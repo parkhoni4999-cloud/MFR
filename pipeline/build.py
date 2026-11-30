@@ -9,7 +9,10 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 SCRIPT, CLIPS, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.environ.get('SHORTS_FONT_DIR', os.path.join(HERE, 'fonts'))
-EMOJI = '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf'
+# 이모지 글꼴: 환경 변수 > pipeline/fonts (setup.sh 가 받음) > 리눅스 시스템 경로 (Windows 에서도 동작하게)
+EMOJI = next((p for p in [os.environ.get('SHORTS_EMOJI_FONT', ''), os.path.join(FONT, 'NotoColorEmoji.ttf'),
+              '/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf'] if p and os.path.exists(p)),
+             os.path.join(FONT, 'NotoColorEmoji.ttf'))
 W, H, FPS, SR, GAP = 1080, 1920, 30, 24000, 0.22
 os.makedirs(OUT, exist_ok=True)
 S = json.load(open(SCRIPT))

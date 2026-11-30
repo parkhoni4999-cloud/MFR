@@ -13,7 +13,7 @@ if '--must' in argv:
 q, out = argv[0], argv[1]
 n = int(argv[2]) if len(argv) > 2 else 6
 must = must or q.split()[0].lower()
-key = os.environ.get('PIXABAY_API_KEY')
+key = (os.environ.get('PIXABAY_API_KEY') or (open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')).read().strip() if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')) else None))
 if not key:
     raise SystemExit('PIXABAY_API_KEY 환경변수가 없습니다 (환경 설정에 추가 후 새 세션 필요)')
 os.makedirs(out, exist_ok=True)

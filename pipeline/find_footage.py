@@ -28,7 +28,7 @@ AVOID = [m.strip().lower() for m in a.avoid.split(',') if m.strip()] + [
 UA_PX = {'User-Agent': 'Mozilla/5.0 (shorts-pipeline)'}
 UA_WM = {'User-Agent': 'ShortsPipelineBot/0.2 (https://github.com/parkhoni4999-cloud/mfr; non-commercial animal shorts) python-urllib'}
 WM_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'wm_cache'); os.makedirs(WM_CACHE, exist_ok=True)
-KEY = os.environ.get('PIXABAY_API_KEY')
+KEY = (os.environ.get('PIXABAY_API_KEY') or (open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')).read().strip() if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')) else None))
 cred_path = os.path.join(a.out, 'credits.json')
 cred = json.load(open(cred_path)) if os.path.exists(cred_path) else []
 have = {c['key'] for c in cred}
