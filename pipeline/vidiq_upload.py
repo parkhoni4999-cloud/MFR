@@ -6,6 +6,7 @@ vidiq_video_upload 를 localFile 로 부르면 sh 명령이 돌아오는데, 그
 사용법: python pipeline/vidiq_upload.py <mp4 경로> "<storage.googleapis.com 주소>"
 끝나면 vidiq_video_upload 를 {"uploadId": ...} 로 다시 불러 status 가 ready 인지 확인한다.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import os
 import sys
 import urllib.error

@@ -1,6 +1,7 @@
 """쇼츠 1편 빌드: script_<id>.json -> 음성(edge-tts) -> 실사 배경(Wikimedia 클립) -> 자막/그래픽 합성 -> mp4 + 업로드용 설명문.
 사용법: python3 build.py script_short01.json <clips_dir> <out_dir>
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import asyncio, json, math, os, re, subprocess, sys, wave
 import numpy as np
 import edge_tts
@@ -15,7 +16,7 @@ EMOJI = next((p for p in [os.environ.get('SHORTS_EMOJI_FONT', ''), os.path.join(
              os.path.join(FONT, 'NotoColorEmoji.ttf'))
 W, H, FPS, SR, GAP = 1080, 1920, 30, 24000, 0.22
 os.makedirs(OUT, exist_ok=True)
-S = json.load(open(SCRIPT))
+S = json.load(open(SCRIPT, encoding='utf-8'))
 sc = S['scenes']
 TMP = os.path.join(OUT, 'tmp'); os.makedirs(TMP, exist_ok=True)
 
@@ -409,12 +410,12 @@ for si, s in enumerate(sc):
 enc.stdin.close(); enc.wait()
 
 # ---------------- 6. upload metadata ----------------
-cred = {c['key']: c for c in json.load(open(os.path.join(CLIPS, 'credits.json')))}
+cred = {c['key']: c for c in json.load(open(os.path.join(CLIPS, 'credits.json'), encoding='utf-8'))}
 used = sorted({s['clip'] for s in sc})
 lines = [S['title'] + ' #shorts', '', *[s['text'] for s in sc], '', '#' + S['card']['name'].replace(' ', '') + ' #동물 #신기한사실 #동물상식 #shorts', '', '영상 출처 (Wikimedia Commons):']
 for u in used:
     c = cred[u]; lines.append(f"- \"{c['file']}\" by {c['artist']}, {c['license']} - {c['page']}")
 lines.append('음성: AI 내레이션 / 배경음악: 자체 제작')
-open(os.path.join(OUT, f"{S['id']}_description.txt"), 'w').write('\n'.join(lines) + '\n')
-json.dump(sc, open(os.path.join(OUT, f"{S['id']}_timing.json"), 'w'), ensure_ascii=False, indent=1)
+open(os.path.join(OUT, f"{S['id']}_description.txt"), 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+json.dump(sc, open(os.path.join(OUT, f"{S['id']}_timing.json"), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print('done', out, round(TOTAL, 1), 's')

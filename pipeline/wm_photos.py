@@ -9,6 +9,7 @@
 - credits.json에 출처 추가, wmlist.tsv 목록, sheet_photos.png 미리보기 저장
 반드시 sheet_photos.png 를 직접 보고 다른 종·표본(핀 꽂힌 건조 표본)·그림을 뺄 것.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import argparse, json, os, re, subprocess, time, urllib.error, urllib.parse, urllib.request
 
 ap = argparse.ArgumentParser()
@@ -36,7 +37,7 @@ def lic_ok(L):
 
 
 cred_path = os.path.join(a.out, 'credits.json')
-cred = json.load(open(cred_path)) if os.path.exists(cred_path) else []
+cred = json.load(open(cred_path, encoding='utf-8')) if os.path.exists(cred_path) else []
 have = {c['key'] for c in cred}
 rows, seen = [], set()
 for q in [x.strip() for x in a.q.split(',') if x.strip()]:
@@ -78,8 +79,8 @@ for r in rows:
     if r['key'] not in have:
         cred.append({k: r[k] for k in ('key', 'file', 'artist', 'license', 'page')}); have.add(r['key'])
     ok.append(r)
-json.dump(cred, open(cred_path, 'w'), ensure_ascii=False, indent=1)
-with open(os.path.join(a.out, 'wmlist.tsv'), 'w') as f:
+json.dump(cred, open(cred_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+with open(os.path.join(a.out, 'wmlist.tsv'), 'w', encoding='utf-8') as f:
     for r in ok:
         f.write('\t'.join([r['key'], r['thumb'], r['license'], r['artist'], r['page']]) + '\n')
 

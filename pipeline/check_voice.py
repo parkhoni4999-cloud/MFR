@@ -2,6 +2,7 @@
 
 사용법: python pipeline/check_voice.py assets/voice/NNN.mp3 [초, 기본 3.5]
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import json, os, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))

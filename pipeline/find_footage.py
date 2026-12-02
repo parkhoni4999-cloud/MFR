@@ -13,6 +13,7 @@
   5) footage.json(목록·추천 시작초), credits.json(출처), sheet_all.png(미리보기) 저장
 반드시 sheet_all.png 를 직접 보고 다른 종/부적절한 장면이 없는지 확인할 것.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import argparse, json, os, re, subprocess, time, urllib.error, urllib.parse, urllib.request
 import numpy as np
 
@@ -28,9 +29,9 @@ AVOID = [m.strip().lower() for m in a.avoid.split(',') if m.strip()] + [
 UA_PX = {'User-Agent': 'Mozilla/5.0 (shorts-pipeline)'}
 UA_WM = {'User-Agent': 'ShortsPipelineBot/0.2 (https://github.com/parkhoni4999-cloud/mfr; non-commercial animal shorts) python-urllib'}
 WM_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'wm_cache'); os.makedirs(WM_CACHE, exist_ok=True)
-KEY = (os.environ.get('PIXABAY_API_KEY') or (open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')).read().strip() if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')) else None))
+KEY = (os.environ.get('PIXABAY_API_KEY') or (open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key'), encoding='utf-8').read().strip() if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')) else None))
 cred_path = os.path.join(a.out, 'credits.json')
-cred = json.load(open(cred_path)) if os.path.exists(cred_path) else []
+cred = json.load(open(cred_path, encoding='utf-8')) if os.path.exists(cred_path) else []
 have = {c['key'] for c in cred}
 found = []
 
@@ -82,10 +83,10 @@ def wm_search(q):
         'prop': 'imageinfo', 'iiprop': 'url|size|extmetadata', 'iiextmetadatafilter': 'LicenseShortName|Artist|ImageDescription'})
     cp = os.path.join(WM_CACHE, re.sub(r'[^a-zA-Z0-9]+', '_', q)[:80] + '.json')
     if os.path.exists(cp) and time.time() - os.path.getmtime(cp) < 30 * 86400:
-        return json.load(open(cp)).get('query', {}).get('pages', {}).values()
+        return json.load(open(cp, encoding='utf-8')).get('query', {}).get('pages', {}).values()
     try:
         raw = get(url, UA_WM, tries=4)
-        d = json.loads(raw); json.dump(d, open(cp, 'w'))
+        d = json.loads(raw); json.dump(d, open(cp, 'w', encoding='utf-8'))
         time.sleep(4)
         return d.get('query', {}).get('pages', {}).values()
     except Exception as e:
@@ -140,7 +141,7 @@ if KEY and n_vid < 3 and a.photos > 0:
             cred.append({'key': k, 'file': f"Pixabay photo {h['id']}", 'artist': h.get('user', ''), 'license': 'Pixabay Content License', 'page': h.get('pageURL', '')}); have.add(k)
         found.append({'key': k, 'src': 'pixabay', 'kind': 'photo', 'path': mp4, 'desc': h['tags'][:80]})
 
-json.dump(cred, open(cred_path, 'w'), ensure_ascii=False, indent=1)
+json.dump(cred, open(cred_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 # ---- 4) 움직임 점수 + 추천 구간 ----
 def probe(f):
@@ -161,7 +162,7 @@ for f in found:
     f.update(motion=round(float(diff.mean()), 2), best_ss=round(bi / 2, 1))
 
 order = sorted(found, key=lambda f: (f['kind'] != 'video', -f['motion']))
-json.dump(order, open(os.path.join(a.out, 'footage.json'), 'w'), ensure_ascii=False, indent=1)
+json.dump(order, open(os.path.join(a.out, 'footage.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 for f in order:
     print(f"{f['key']:<16} {f['kind']:<5} {f['src']:<9} {f['duration']:>5}s {f['w']}x{f['h']} motion={f['motion']:<5} best_ss={f['best_ss']:<5} | {f['desc']}")
 print(f"실사 영상 {len([f for f in order if f['kind']=='video'])}개, 사진 {len([f for f in order if f['kind']=='photo'])}개")

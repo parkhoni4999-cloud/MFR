@@ -4,6 +4,7 @@
 - 오늘(한국 시간)까지 날짜인 scheduled 편을 유튜브 oEmbed 로 확인: 200 = 공개 -> uploaded 로 바꿈
 - 403/401 = 아직 비공개, 404 = 삭제됨
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import datetime, json, os, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')

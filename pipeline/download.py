@@ -3,6 +3,7 @@
 사용법: python pipeline/download.py "<주소>" <저장 경로>
 예: ElevenLabs 음성 content_url -> assets/voice/011.mp3
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import sys
 import urllib.request
 

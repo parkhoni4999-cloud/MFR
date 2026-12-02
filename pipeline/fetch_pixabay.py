@@ -4,6 +4,7 @@
 - --must: 태그에 이 단어가 있는 결과만 사용 (예: --must octopus). 기본은 검색어의 첫 단어.
 결과: <저장폴더>/px_<id>.mp4, <저장폴더>/credits.json(추가), <저장폴더>/sheet_<검색어>.png
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import json, os, subprocess, sys, urllib.error, urllib.parse, urllib.request
 
 argv = sys.argv[1:]
@@ -13,7 +14,7 @@ if '--must' in argv:
 q, out = argv[0], argv[1]
 n = int(argv[2]) if len(argv) > 2 else 6
 must = must or q.split()[0].lower()
-key = (os.environ.get('PIXABAY_API_KEY') or (open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')).read().strip() if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')) else None))
+key = (os.environ.get('PIXABAY_API_KEY') or (open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key'), encoding='utf-8').read().strip() if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), '.pixabay_key')) else None))
 if not key:
     raise SystemExit('PIXABAY_API_KEY 환경변수가 없습니다 (환경 설정에 추가 후 새 세션 필요)')
 os.makedirs(out, exist_ok=True)
@@ -27,7 +28,7 @@ BAD = ('ai generated', 'cartoon', '3d', 'animation', 'fantasy', 'monster', 'food
 hits = [h for h in data.get('hits', []) if must in h['tags'].lower() and h['duration'] >= 6 and not any(b in h['tags'].lower() for b in BAD)]
 hits.sort(key=lambda h: (-(h['videos'].get('large', {}).get('width', 0) >= 1920), -h.get('likes', 0)))
 cred_path = os.path.join(out, 'credits.json')
-cred = json.load(open(cred_path)) if os.path.exists(cred_path) else []
+cred = json.load(open(cred_path, encoding='utf-8')) if os.path.exists(cred_path) else []
 have = {c['key'] for c in cred}
 got = []
 for h in hits[:n]:
@@ -43,7 +44,7 @@ for h in hits[:n]:
         cred.append({'key': k, 'file': f"Pixabay video {h['id']}", 'artist': h.get('user', ''), 'license': 'Pixabay Content License',
                      'page': h.get('pageURL', ''), 'tags': h['tags'], 'duration': h['duration']})
     got.append((k, h['duration'], v.get('width'), v.get('height'), h['tags']))
-json.dump(cred, open(cred_path, 'w'), ensure_ascii=False, indent=1)
+json.dump(cred, open(cred_path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 for g in got:
     print(*g, sep=' | ')
 # 미리보기: 각 영상에서 4장씩

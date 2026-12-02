@@ -13,6 +13,7 @@
 장면에 "tag": "[curious]" 처럼 적으면 그 장면은 그 태그를 쓴다.
 크레딧이 드는 호출은 --yes 를 줄 때 한 번만 한다. 실패해도 스스로 다시 시도하지 않는다.
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import argparse, json, os, sys, urllib.error, urllib.request
 
 VOICE = 'm3gJBS8OofDJfycyA2Ip'  # Taehyung
@@ -40,7 +41,10 @@ def call(method, path, body=None, accept='application/json'):
             return r.read()
     except urllib.error.HTTPError as e:
         msg = e.read().decode('utf-8', 'replace')[:300]
-        sys.exit(f'ElevenLabs 오류 HTTP {e.code}: {msg}')
+        hint = {401: ' (키가 틀렸거나 권한 부족: 키 ID 가 아니라 sk_ 로 시작하는 비밀 키인지, User 읽기 권한이 있는지 확인)',
+                402: ' (결제 필요: 무료 계정은 라이브러리 목소리를 API 로 못 씀 - PNP_GUIDE 18-1)',
+                403: ' (권한 부족: 키 권한에 Text to Speech·User 읽기·Voices 읽기가 있는지 확인)'}.get(e.code, '')
+        sys.exit(f'ElevenLabs 오류 HTTP {e.code}{hint}: {msg}')
     except urllib.error.URLError as e:
         sys.exit(f'ElevenLabs 에 연결하지 못했어요: {e.reason}')
 
@@ -68,8 +72,15 @@ ap.add_argument('script', nargs='?')
 ap.add_argument('--yes', action='store_true', help='실제로 만든다 (크레딧 사용)')
 ap.add_argument('--usage', action='store_true')
 ap.add_argument('--model', default=MODEL)
+ap.add_argument('--voice', default=VOICE, help='목소리 id (기본 Taehyung)')
+ap.add_argument('--voices', action='store_true', help='이 키로 쓸 수 있는 목소리 목록')
 a = ap.parse_args()
 
+if a.voices:
+    v = json.loads(call('GET', '/voices'))
+    for x in v.get('voices', []):
+        print(f"{x.get('voice_id')}  {x.get('name')}  [{x.get('category')}]  {(x.get('labels') or {}).get('language', '')}")
+    sys.exit(0)
 if a.usage:
     u = json.loads(call('GET', '/user/subscription'))
     used, limit = u.get('character_count', 0), u.get('character_limit', 0)
@@ -89,7 +100,7 @@ if not a.yes:
     print(f'\n(미리 보기만 했어요. 실제로 만들려면 --yes 를 붙이세요. 저장 위치: {out})'); sys.exit(0)
 if os.path.exists(out):
     sys.exit(f'이미 파일이 있어요: {out} (다시 만들면 크레딧이 또 들어요. 정말이면 파일을 옮긴 뒤 다시 실행)')
-audio = call('POST', f'/text-to-speech/{VOICE}?output_format=mp3_44100_128',
+audio = call('POST', f'/text-to-speech/{a.voice}?output_format=mp3_44100_128',
              {'text': prompt, 'model_id': a.model}, accept='audio/mpeg')
 if audio[:3] != b'ID3' and audio[:1] != b'\xff':
     sys.exit('받은 내용이 mp3 가 아니에요.')

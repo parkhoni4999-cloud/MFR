@@ -5,6 +5,7 @@ P&P 는 ffmpeg 를 직접 실행하는 명령을 허락하지 않아서 파이�
 초를 안 주면 output/<id>_timing.json 의 장면 시작마다 +0.4초 지점과 마지막 0.5초 전을 쓴다.
 결과: output/<id>_check.png  (Read 로 직접 열어 본다)
 """
+import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__))); import _win  # noqa: E402,F401  Windows 한글 출력·인증서
 import glob, json, os, subprocess, sys, tempfile
 from PIL import Image
 
