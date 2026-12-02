@@ -16,7 +16,7 @@
 |---|---|
 | 사실 조사·대본 쓰기 | P&P 직원(Claude)이 웹 검색으로 직접 |
 | 영상 소재 모으기 | `pipeline/find_footage.py`, `pipeline/wm_photos.py` (파이썬) |
-| 음성 만들기 | ElevenLabs 커넥터 → 받기는 `pipeline/download.py` |
+| 음성 만들기 | `pipeline/tts_elevenlabs.py` (API 키, P&P 결재 도구로 승인 후) |
 | 편집 | `pipeline/build.py` (파이썬 + ffmpeg) |
 | 완성 영상 점검 | `pipeline/frames.py` 로 미리보기 한 장 → 직원이 이미지로 직접 봄 |
 | 발음 점검 | `pipeline/check_voice.py` |
@@ -83,7 +83,7 @@
 | 비밀값 | 두는 곳 | 절대 하면 안 되는 것 |
 |---|---|---|
 | Pixabay 키 | `pipeline/.pixabay_key` 파일 한 줄 (또는 Windows 환경 변수 `PIXABAY_API_KEY`) | 지침·대화·커밋에 적기 |
-| ElevenLabs 로그인 | P&P 커넥터가 이 PC에만 보관 (OAuth) | 키를 직원에게 직접 주기 |
+| ElevenLabs API 키 | `pipeline/.elevenlabs_key` 파일 한 줄 (커밋 안 됨) | 지침·대화·커밋에 적기 |
 | vidIQ 로그인 | P&P 커넥터가 이 PC에만 보관 (OAuth) | 위와 같음 |
 | GitHub 로그인 | Git 자격 증명 관리자 (대표님 PC) | 토큰을 파일에 적기 |
 
@@ -181,7 +181,7 @@ P&P › 회사 기억 › 회사 능력 › 커넥터 → 추가 → 결재
 
 | 커넥터 | 붙이는 범위 | 쓰는 도구 | P&P 위험 분류(예상) |
 |---|---|---|---|
-| ElevenLabs | 유튜브팀 | `account_get_usage`, `creative_generate_speech`, `creative_get_flow_run_status` | 생성은 **돈·크레딧 → 매번 결재** |
+| ElevenLabs | (쓰지 않음) | P&P 에서 브라우저 로그인 불가(동적 등록 없음) → 6장 4단계 A(API 키) 사용 | 생성 전 결재 도구로 대표 승인 |
 | vidIQ | 유튜브팀 | `vidiq_video_upload`, `vidiq_social_post_draft_create`, `vidiq_social_post_draft_update`, `vidiq_social_post_draft_get`, `vidiq_social_post_publish`, `vidiq_social_post_status`, `vidiq_balance` | 게시는 **외부 발송 → 매번 결재**, 초안 만들기는 쓰기 → 결재 |
 
 - 분류가 예상과 다르면 P&P 에서 도구마다 바꿀 수 있습니다. **게시(`vidiq_social_post_publish`)는 반드시 결재로 두세요.**
@@ -305,19 +305,36 @@ python pipeline/wm_photos.py assets/px/NNN --q "<학명>,<영어 이름>" --max 
   - 가로 영상에서 동물이 잘리면 `cx` 를 옮기거나 `"fit": true` (전체 표시 + 흐린 배경).
   - 같은 영상을 다른 구간(ss)으로 여러 장면에 써도 된다.
 
-### 4단계. 음성 (ElevenLabs 커넥터)
-1. `account_get_usage` 로 남은 크레딧 확인. **400 미만이면 멈추고 보고**한다.
-2. `creative_generate_speech`
-   - voice_id `m3gJBS8OofDJfycyA2Ip`, model_id `eleven_v4`, generations_count **1**, flow_id `HIOAXHcdBCtgWqC1zVQ8`
-   - prompt: script.json 의 text 를 장면마다 빈 줄로 나누고 맨 앞에 감정 태그만 붙인다.
-     - 훅 `[amazed]`, 스킬 `[excited]` 또는 `[curious]`, 반전 `[whispering] 그런데 반전! [amazed] …`, 카드 `[cheerful]`
-   - P&P 결재가 올라오면 대표 승인을 기다린다.
-   - **같은 생성을 다시 부르지 않는다**(크레딧 두 번 나감). 실패하면 보고.
-3. `creative_get_flow_run_status`(flow_id, session_ids)를 몇 초 간격으로 불러 `all_completed` 가 될 때까지 기다린 뒤 `content_url` 을 받는다.
-4. 저장:
+### 4단계. 음성 (ElevenLabs)
+P&P 에서는 **API 키 방식(A)** 을 씁니다. ElevenLabs 의 원격 커넥터는 P&P 에서 브라우저 로그인이 안 됩니다(12/02 확인 – 아래 "참고"). 커넥터가 연결돼 있는 환경(Claude 클라우드)만 B 방식을 씁니다.
+
+**A. API 키 방식 (P&P 기본)**
+1. 남은 크레딧 확인:
 ```
-python pipeline/download.py "<content_url>" assets/voice/NNN.mp3
+python pipeline/tts_elevenlabs.py --usage
 ```
+   **남음이 400 미만이면 멈추고 보고**한다.
+2. 미리 보기(크레딧 안 듦): 감정 태그가 붙은 글과 글자 수가 나온다.
+```
+python pipeline/tts_elevenlabs.py episodes/NNN_동물이름/script.json
+```
+   - 태그 규칙은 자동: 훅 `[amazed]`, 스킬 `[excited]`/`[curious]` 번갈아, 반전 `[whispering] 그런데 반전! [amazed] …`, 카드 `[cheerful]`. 장면에 `"tag"` 를 적으면 그걸 쓴다.
+3. **대표 결재 받기**: 이 방식은 P&P 커넥터를 거치지 않아 자동 결재가 안 걸린다. P&P 결재 도구(request_approval)로 "ElevenLabs 음성 생성 – No.NNN ○○, 약 N크레딧"을 올리고, 승인된 뒤에만 4번을 한다.
+4. 실제로 만들기(한 번만):
+```
+python pipeline/tts_elevenlabs.py episodes/NNN_동물이름/script.json --yes
+```
+   - script.json 의 voice_file 위치(assets/voice/NNN.mp3)에 저장된다. 이미 파일이 있으면 만들지 않고 멈춘다(크레딧 보호).
+   - 오류가 나도 **다시 실행하지 않고** 오류 문구를 보고한다.
+
+**B. 커넥터 방식 (Claude 클라우드처럼 커넥터가 될 때만)**
+1. `account_get_usage` 로 남은 크레딧 확인(400 미만이면 멈춤).
+2. `creative_generate_speech`: voice_id `m3gJBS8OofDJfycyA2Ip`, model_id `eleven_v4`, generations_count **1**, flow_id `HIOAXHcdBCtgWqC1zVQ8`, prompt 는 A-2 미리 보기 글과 같게. 같은 생성을 다시 부르지 않는다.
+3. `creative_get_flow_run_status` 로 완료를 기다린 뒤 content_url 을 `python pipeline/download.py "<content_url>" assets/voice/NNN.mp3` 로 저장.
+
+**참고: 커넥터가 안 되는 이유**
+ElevenLabs 원격 MCP 서버(https://api.elevenlabs.io/v1/mcp)는 앱이 스스로 등록하는 "동적 등록"을 지원하지 않아서, P&P 는 "클라이언트 ID 를 직접 넣어 주세요"라고 묻는다. 그런데 ElevenLabs 는 일반 사용자에게 클라이언트 ID 를 발급하는 화면이 없다. 그래서 P&P 에서는 커넥터 대신 API 키 방식을 쓴다. 예전의 로컬 ElevenLabs MCP 서버(uvx elevenlabs-mcp, API 키 사용)는 2026-08 에 지원이 끝나(보관 처리) 권하지 않는다.
+
 5. 발음 확인:
 ```
 python pipeline/check_voice.py assets/voice/NNN.mp3
@@ -583,7 +600,7 @@ ElevenLabs 크레딧이 부족할 때 대안: script.json 에서 `voice_file` �
 2. [ ] `.pixabay_key` 넣음
 3. [ ] P&P 작업 폴더 = `C:\shorts`
 4. [ ] 팀 키트 설치(4-0) → 쇼츠 PD 권한 "파일 수정 허용" + 개발 프리셋으로 바꾸기 (키트를 안 쓰면 4-2와 5장대로 손으로)
-5. [ ] ElevenLabs·vidIQ 커넥터 추가·로그인·결재, 유튜브팀에 붙이기
+5. [ ] vidIQ 커넥터 추가·로그인·결재, 유튜브팀에 붙이기 / ElevenLabs 는 API 키를 `pipeline/.elevenlabs_key` 에 저장(커넥터 아님)
 6. [ ] **시험 한 편**: 예약 말고 업무로 직접 "PNP_GUIDE.md 6장대로 No.0NN ○○ 만들어 줘(게시는 하지 마)" → 영상·초안까지 확인
 7. [ ] 시험 편 문제 없으면 예약 2개 켜기(4-0의 2번)
 8. [ ] 하루 돌려 보고 문제 없으면, Claude 클라우드에 "클라우드 매일 예약 꺼줘"라고 말하기 (안 끄면 같은 날 두 번 만들어짐)
@@ -647,9 +664,9 @@ ElevenLabs 크레딧이 부족할 때 대안: script.json 에서 `voice_file` �
 | sherpa-onnx 1.10.46 Windows 설치 | 같음 | `python -c "import sherpa_onnx"` |
 | 이모지 글꼴이 Windows Pillow 에서 컬러로 나오는지 | 같음 | 시험 편 미리보기에서 진행 막대 이모지 확인 |
 | 한글 폴더·파일 이름(episodes/011_아홀로틀) | 같음 | 시험 편 |
-| P&P 커넥터가 ElevenLabs·vidIQ 도구를 문제없이 중계하는지, 위험 분류가 4-3 표와 같은지 | P&P 안에서 안 돌려 봄 | 시험 편 |
+| P&P 커넥터가 vidIQ 도구를 문제없이 중계하는지, 위험 분류가 4-3 표와 같은지 | P&P 안에서 안 돌려 봄 | 시험 편 |
+| `tts_elevenlabs.py` 실제 생성(--yes)·--usage | 이 클라우드는 api.elevenlabs.io 가 막혀 있고 키도 없음. 미리 보기만 확인 | 시험 편 4단계 A |
 | P&P 직원이 PNP_GUIDE.md 를 읽고 끝까지 따라가는지 | 같음 | 시험 편, 막힌 곳 보고받기 |
-| `download.py` 로 ElevenLabs content_url 받기 | Wikimedia 주소로만 시험 | 시험 편 4단계 |
 
 검증된 것: `vidiq_upload.py` 실제 업로드(11/30), `frames.py`, `check_voice.py`, `check_public.py`, `download.py`(Wikimedia), 기존 빌드 전체(리눅스).
 
