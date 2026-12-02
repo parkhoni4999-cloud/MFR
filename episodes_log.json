@@ -132,13 +132,14 @@
     "no": 11,
     "animal": "아홀로틀",
     "date": "2026-12-03",
-    "status": "drafted",
+    "status": "scheduled",
     "vidiq_post_id": "f1a94e9f-120a-4e02-9bc7-fa12302bbbe2",
     "revision": "cf2b894b",
     "publish_at": "2026-12-03T14:00+09:00",
     "voice": "elevenlabs(free, 제목에 elevenlabs.io 표시)",
     "made_on": "2026-12-02 (클라우드)",
     "concept": "진짜 신비한 동물",
-    "length_s": 44.7
+    "length_s": 44.7,
+    "youtube_url": "https://www.youtube.com/watch?v=CjYRWlzVREQ"
   }
 ]
