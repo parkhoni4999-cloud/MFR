@@ -7,6 +7,9 @@
 - P&P 직원(쇼츠 PD)이 매번 읽을 곳: **6장 "매일 작업 절차"** 와 7~10장
 - 함께 있는 문서: `DAILY.md`(제작 규칙 원본), `PLAN.md`(채널 기획·편성), `ANALYSIS.md`(성과 분석 기록), `schedule.json`(편성표), `episodes_log.json`(제작 기록)
 
+
+> **2026-12-07 대표 결정: 자동 운영(건별 승인 없음).** 제작·편집·유튜브 업로드를 대표 승인 없이 진행한다. 설정과 매일 순서는 `pnp/유튜브팀_자동운영지침.md` 가 기준이며, 이 문서의 "결재 후 게시"·"승인 후 음성 생성" 문구보다 우선한다. ElevenLabs Starter 구독(12/07)으로 제목의 elevenlabs.io 표시도 필요 없다.
+
 ---
 
 ## 0. 한눈에 보기
@@ -319,7 +322,7 @@ python pipeline/tts_elevenlabs.py --usage
 python pipeline/tts_elevenlabs.py episodes/NNN_동물이름/script.json
 ```
    - 태그 규칙은 자동: 훅 `[amazed]`, 스킬 `[excited]`/`[curious]` 번갈아, 반전 `[whispering] 그런데 반전! [amazed] …`, 카드 `[cheerful]`. 장면에 `"tag"` 를 적으면 그걸 쓴다.
-3. **대표 결재 받기**: 이 방식은 P&P 커넥터를 거치지 않아 자동 결재가 안 걸린다. P&P 결재 도구(request_approval)로 "ElevenLabs 음성 생성 – No.NNN ○○, 약 N크레딧"을 올리고, 승인된 뒤에만 4번을 한다.
+3. (12/07부터 승인 단계 없음) 보내는 글이 600자 이하인지만 확인하고 바로 4번을 한다.
 4. 실제로 만들기(한 번만):
 ```
 python pipeline/tts_elevenlabs.py episodes/NNN_동물이름/script.json --yes
@@ -375,8 +378,8 @@ python pipeline/vidiq_upload.py output/<id>.mp4 "<storage.googleapis.com 주소 
    - media: `[{"type":"video","id":"<uploadId>"}]`
    - destinations: platform `YOUTUBE`, platformAccountId `UC5QAseBqZ16d0qTXDHYLNHA`, categoryId `15`, privacyStatus `public`, publishAt `YYYY-MM-DDT14:00:00+09:00`, title, tags
    - text: 설명란 (9장 틀)
-6. 대표에게 보고: 영상 경로, 제목, 공개 시각, 설명 요약. **결재를 기다린다.**
-7. 승인되면 `vidiq_social_post_publish`(postId, revision).
+6. (12/07부터) 4장 품질 관문(자동운영지침)을 통과했으면 결재를 기다리지 않는다.
+7. 바로 `vidiq_social_post_publish`(postId, revision).
    - 14:00 이 지나서 승인되면: `vidiq_social_post_draft_update` 로 publishAt 을 없애고 privacyStatus `public` 으로 고친 뒤 게시.
 8. `vidiq_social_post_status` 로 `completed` 와 `postUrl` 확인.
 
@@ -533,7 +536,7 @@ git commit -m "No.011 아홀로틀"
 ---
 
 ## 10. 결재·안전 규칙
-1. **유튜브 게시는 대표 결재 후에만.** 결재 없이 `vidiq_social_post_publish` 를 부르지 않는다.
+1. **유튜브 게시는 품질 관문 통과 후에만** (12/07부터 대표 건별 승인 없음, 자동운영지침 4장).
 2. 크레딧이 드는 생성(ElevenLabs)은 한 번만. 실패해도 다시 부르지 않고 보고.
 3. 키·토큰·비밀번호를 출력·파일·커밋에 넣지 않는다. 오류 메시지에 키가 섞이면 가린다.
 4. MFR 저장소는 공개. 개인정보(이메일 등)도 커밋하지 않는다.
