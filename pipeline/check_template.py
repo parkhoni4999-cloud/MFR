@@ -21,7 +21,7 @@ LOCK = {
     'Pretendard-ExtraBold.ttf': 'eedbd2877218242323bdff816684f7f5c325e54ae820d5b78eec9a5e5c7edef6',
     'Pretendard-Bold.ttf': 'c16b88c670d23e83fa1170c954cbc4822d3b8dad3c3cde15d798a94b43d97985',
 }
-BUILD_SHA = '1ffccd1ae8d35d0baee962f12661658f48801d75900192f5ea578b8309a41f98'  # 2026-12-03 아홀로틀을 만든 build.py
+BUILD_SHA = 'a9012adb2d57cfa41a8351275cb3ffe16bd652240795f365cc8ba8dd2c5a9e5b'  # 2026-12-09 중간 파일을 PC 임시 폴더로 옮긴 build.py (영상 결과는 12-03 원본과 같음)
 CTA = '다음엔 어떤 동물이\n궁금하세요? 댓글로!'
 # 큰 자막(caption)에 쓸 수 있는 글자: 한글, 영문, 숫자, 띄어쓰기, 줄바꿈, 아래 기호뿐. 이모지·꾸밈 기호 금지.
 CAP_OK = re.compile(r"^[가-힣A-Za-z0-9 \n?!.,:%·℃①②③~\-]+$")

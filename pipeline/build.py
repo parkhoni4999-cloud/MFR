@@ -18,7 +18,15 @@ W, H, FPS, SR, GAP = 1080, 1920, 30, 24000, 0.22
 os.makedirs(OUT, exist_ok=True)
 S = json.load(open(SCRIPT, encoding='utf-8'))
 sc = S['scenes']
-TMP = os.path.join(OUT, 'tmp'); os.makedirs(TMP, exist_ok=True)
+# 중간 파일(bg*.raw 는 편당 수 GB)은 결과 폴더가 아니라 이 PC 임시 폴더에 만든다: 결과 폴더가 구글 드라이브 안이어도 올라가지 않게.
+# P&P 가 PNP_SCRATCH(드라이브 밖 PC 폴더)를 주면 그곳, 없으면 OS 임시 폴더. 빌드가 끝나거나 실패해도 지운다(SHORTS_KEEP_TMP=1 이면 남김).
+import atexit, shutil, tempfile
+_scratch = os.environ.get('PNP_SCRATCH') or tempfile.gettempdir()
+os.makedirs(_scratch, exist_ok=True)
+TMP = tempfile.mkdtemp(prefix=f"shorts-{re.sub(r'[^A-Za-z0-9_-]', '_', str(S.get('id', 'build')))}-", dir=_scratch)
+if os.environ.get('SHORTS_KEEP_TMP') != '1':
+    atexit.register(shutil.rmtree, TMP, ignore_errors=True)
+print('tmp', TMP)
 
 def run(*a):
     subprocess.run(a, check=True)
